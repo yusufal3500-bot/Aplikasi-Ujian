@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examify Student</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(16px); border: 1px solid rgba(56, 189, 248, 0.2); }
+        .glow-blue { box-shadow: 0 0 25px rgba(56, 189, 248, 0.4); }
+        .glow-red { box-shadow: 0 0 25px rgba(239, 68, 68, 0.5); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-sky-500 selection:text-white">
+
+    <!-- AUTH SCREEN -->
+    <div id="authScreen" class="flex items-center justify-center min-h-screen p-4">
+        <div class="glass p-8 rounded-2xl w-full max-w-md glow-blue relative overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-sky-500/20 rounded-full blur-2xl"></div>
+            <div class="text-center mb-6">
+                <div class="inline-flex p-3 bg-sky-500/10 rounded-2xl border border-sky-500/30 text-sky-400 text-3xl mb-3">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <h1 id="authTitle" class="text-2xl font-bold tracking-wider text-sky-400">EXAMIFY STUDENT</h1>
+                <p id="authSubtitle" class="text-xs text-slate-400 mt-1">Silakan Login atau Buat Akun Baru</p>
+            </div>
+            
+            <form id="authForm" class="space-y-4">
+                <div id="regFields" class="hidden space-y-4">
+                    <div>
+                        <label class="text-xs text-slate-300 font-medium">NAMA LENGKAP</label>
+                        <input type="text" id="regName" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500" placeholder="Nama Lengkap">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-300 font-medium">KELAS</label>
+                        <input type="text" id="regClass" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500" placeholder="Kelas">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-300 font-medium">NOMOR PESERTA</label>
+                        <input type="text" id="regNo" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500" placeholder="Nomor Peserta">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs text-slate-300 font-medium">NAMA SERVER SEKOLAH</label>
+                    <input type="text" id="serverInput" required class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500" placeholder="MAN 1's Server">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-300 font-medium">KODE IDENTIK PERANGKAT</label>
+                    <input type="text" id="deviceCode" required class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500" placeholder="IP-15">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-300 font-medium">SANDI</label>
+                    <input type="password" id="authPassword" required class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500" placeholder="••••••••">
+                </div>
+
+                <div id="loginErrorBox" class="hidden bg-rose-500/10 border border-rose-500/30 p-3 rounded-xl text-rose-400 text-xs space-y-2">
+                    <p class="font-semibold" id="errorMsgText"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Data belum terdaftar atau sandi salah!</p>
+                </div>
+
+                <button type="submit" id="authSubmitBtn" class="w-full py-3.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 rounded-xl font-bold text-white shadow-lg shadow-sky-500/25 transition cursor-pointer">LOGIN KE UJIAN</button>
+
+                <div class="text-center pt-2">
+                    <button type="button" onclick="toggleAuthMode()" id="toggleAuthText" class="text-xs text-sky-400 hover:underline font-semibold cursor-pointer">Belum buat akun? Buat disini</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="mainDashboard" class="hidden min-h-screen flex flex-col">
+        <header class="glass border-b border-sky-500/20 px-6 py-4 flex flex-wrap justify-between items-center gap-4 sticky top-0 z-50">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-sky-500/10 border border-sky-500/30 rounded-xl text-sky-400"><i class="fa-solid fa-shield-halved text-xl"></i></div>
+                <div>
+                    <h2 class="font-bold text-sky-400 tracking-wider text-sm">Examify Student</h2>
+                    <p id="serverBadgeLabel" class="text-xs text-slate-400 font-medium">Server: --</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button onclick="logoutStudent()" class="px-3 py-1.5 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 rounded-xl text-sky-400 text-xs font-bold transition cursor-pointer">Keluar</button>
+                <div class="bg-slate-900/60 px-4 py-2 rounded-xl border border-slate-800 text-xs font-semibold">
+                    <div><i class="fa-regular fa-clock text-sky-400 mr-1.5"></i><span id="liveClock">--:--:--</span> WIB</div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="bg-slate-900/80 border-b border-slate-800 px-6 flex space-x-6 text-sm font-semibold">
+            <button onclick="switchTab('schedule')" id="btnTabSchedule" class="py-3.5 border-b-2 border-sky-400 text-sky-400 transition cursor-pointer">Jadwal Ujian</button>
+            <button onclick="switchTab('history')" id="btnTabHistory" class="py-3.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition cursor-pointer">Riwayat Pengerjaan</button>
+            <button onclick="switchTab('report')" id="btnTabReport" class="py-3.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition cursor-pointer">Report Issue</button>
+        </nav>
+
+        <main class="flex-1 p-6 max-w-5xl mx-auto w-full">
+            <div id="tabSchedule" class="space-y-4">
+                <h3 class="text-lg font-bold text-slate-200 mb-2"><i class="fa-solid fa-calendar-days text-sky-400 mr-2"></i>Daftar Ujian Masuk (Broadcast Operator)</h3>
+                <div id="examStackContainer" class="space-y-4">
+                    <div class="glass p-6 rounded-2xl text-center text-slate-500 text-sm">Belum ada jadwal ujian aktif dari operator.</div>
+                </div>
+            </div>
+
+            <div id="tabHistory" class="hidden space-y-4">
+                <h3 class="text-lg font-bold text-slate-200 mb-2"><i class="fa-solid fa-clock-rotate-left text-sky-400 mr-2"></i>Riwayat Pengerjaan</h3>
+                <div id="historyContainer" class="glass p-5 rounded-2xl text-center text-slate-500 text-sm">Belum ada aktivitas ujian yang diselesaikan.</div>
+            </div>
+
+            <div id="tabReport" class="hidden space-y-4">
+                <h3 class="text-lg font-bold text-slate-200 mb-2"><i class="fa-solid fa-headset text-sky-400 mr-2"></i>Lapor Kendala ke Operator</h3>
+                <div class="glass p-6 rounded-2xl space-y-4 max-w-xl">
+                    <textarea id="reportMessage" rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-4 text-sm focus:outline-none focus:border-sky-500" placeholder="Tuliskan kendala Anda..."></textarea>
+                    <button onclick="sendReport()" class="px-6 py-3 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl transition cursor-pointer">Kirim Laporan</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- EXAM ROOM MODAL -->
+    <div id="examRoomModal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex flex-col">
+        <header class="glass px-6 py-4 flex justify-between items-center border-b border-sky-500/20">
+            <div>
+                <h2 id="modalExamTitle" class="font-bold text-white text-lg">UJIAN UTAMA</h2>
+                <p class="text-xs text-sky-400">Siswa: <span id="examStudentName"></span> | Device: <span id="examDeviceTag"></span></p>
+            </div>
+            <div class="flex items-center space-x-6">
+                <div class="bg-rose-500/10 border border-rose-500/30 px-4 py-2 rounded-xl text-rose-400 font-mono font-bold text-sm">
+                    <i class="fa-solid fa-stopwatch mr-1.5"></i> Sisa Waktu Ujian: <span id="countdownTimer">00:00:00</span>
+                </div>
+                <button onclick="confirmSubmitExam()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition cursor-pointer">SELESAI</button>
+            </div>
+        </header>
+        <div class="flex-1 flex overflow-hidden">
+            <div class="flex-1 p-8 overflow-y-auto max-w-3xl mx-auto space-y-6 flex flex-col justify-between">
+                <div class="glass p-6 rounded-2xl border border-sky-500/20 space-y-4">
+                    <span id="questionNumberBadge" class="px-3 py-1 bg-sky-500/10 text-sky-400 rounded-lg text-xs font-bold">Soal No. 1</span>
+                    <p id="questionTextDisplay" class="text-sm text-slate-200 font-medium"></p>
+                    <div id="questionImageDisplay" class="hidden"></div>
+                    <div id="optionsDisplayContainer" class="space-y-2 pt-2"></div>
+                </div>
+                <div class="flex justify-between items-center pt-4">
+                    <button onclick="prevQuestion()" id="btnPrev" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs transition cursor-pointer"><i class="fa-solid fa-arrow-left mr-1"></i> Sebelumnya</button>
+                    <span id="questionProgressIndicator" class="text-xs text-slate-400 font-semibold">Soal 1 dari 1</span>
+                    <button onclick="nextQuestion()" id="btnNext" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl text-xs transition cursor-pointer">Selanjutnya <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+            </div>
+            <div class="w-80 bg-slate-900/80 border-l border-slate-800 p-4 flex flex-col justify-between">
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Live Proctoring Camera</h4>
+                    <div class="relative rounded-xl overflow-hidden border border-sky-500/30 bg-black aspect-video flex items-center justify-center">
+                        <video id="webcamFeed" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                        <canvas id="streamCanvas" class="hidden"></canvas>
+                        <canvas id="stealthCanvas" class="hidden"></canvas>
+                        <div id="camDeviceLabel" class="absolute top-2 left-2 px-2 py-0.5 bg-rose-600 text-white rounded text-[10px] font-bold">REC</div>
+                    </div>
+                </div>
+                <div class="bg-rose-500/10 border border-rose-500/30 p-3 rounded-xl text-xs text-rose-400 space-y-1">
+                    <p><i class="fa-solid fa-shield-halved mr-1"></i> AI Overlay & Screenshot Detector Aktif.</p>
+                    <p class="text-[10px] text-slate-400">Sistem otomatis mengambil tepat 1 kali tangkapan bukti layar tunggal saat terjadi pelanggaran.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECURITY LOCKDOWN MODAL -->
+    <div id="securityLockdownModal" class="hidden fixed inset-0 bg-slate-950/95 z-[100] flex items-center justify-center p-4">
+        <div class="glass p-8 rounded-3xl max-w-md w-full border border-rose-500/50 text-center space-y-4 glow-red">
+            <div class="text-rose-500 text-5xl mb-1"><i class="fa-solid fa-shield-halved"></i></div>
+            <h3 class="text-xl font-bold text-white">PERINGATAN KEAMANAN</h3>
+            <p id="lockdownMessage" class="text-xs text-slate-300">Anda dilarang membuka aplikasi luar / overlay di atas ujian!</p>
+            <p class="text-[11px] text-amber-400 font-semibold italic">1 kali tangkapan layar bukti telah dikirim otomatis ke operator</p>
+            <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl text-rose-400 font-mono font-bold text-sm">
+                Aplikasi Terkunci: <span id="lockdownTimer">15:00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- POP-UP KONFIRMASI SELESAI -->
+    <div id="confirmSubmitModal" class="hidden fixed inset-0 bg-slate-950/80 z-[80] flex items-center justify-center p-4">
+        <div class="glass p-6 rounded-2xl max-w-sm w-full border border-sky-500/30 text-center space-y-4">
+            <div class="text-sky-400 text-3xl"><i class="fa-solid fa-circle-question"></i></div>
+            <h3 class="text-lg font-bold text-white">Apakah anda sudah yakin?</h3>
+            <p class="text-xs text-slate-300">Pastikan seluruh jawaban Anda sudah terisi dengan benar sebelum dikirim.</p>
+            <div class="flex space-x-2 pt-2">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition cursor-pointer">Belum & Kembali</button>
+                <button onclick="submitExamFinal()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition cursor-pointer">Ya & Kirim</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- THANK YOU SCREEN -->
+    <div id="thankYouScreen" class="hidden fixed inset-0 bg-slate-950 z-[90] flex flex-col items-center justify-center p-6 text-center space-y-4">
+        <div class="glass p-8 rounded-3xl border border-sky-500/30 max-w-md w-full space-y-4 glow-blue">
+            <div class="text-emerald-400 text-5xl mb-2"><i class="fa-solid fa-circle-check"></i></div>
+            <h2 class="text-2xl font-bold text-white">Ujian Telah Terkirim</h2>
+            <p class="text-sm text-slate-300">Terima kasih sudah mengerjakan, semoga mendapatkan hasil yang terbaik.</p>
+            <button onclick="backToDashboardFromThankYou()" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl text-sm transition cursor-pointer">Kembali ke Beranda</button>
+        </div>
+        <p class="text-[11px] text-slate-600 tracking-wide font-light">Aplikasi ini dibuat untuk menindas perbuatan kecurangan terhadap penggunaan AI</p>
+    </div>
+
+    <script>
+        let isRegisterMode = false;
+        let currentUser = null;
+        let examInterval = null;
+        let cameraStreamInterval = null;
+        let lockdownInterval = null;
+        let autoFetchInterval = null;
+        let aiDetectionInterval = null;
+        let lockdownSeconds = 900;
+        let examTimeLeftSeconds = 7200;
+        let currentExamQuestions = [];
+        let currentQuestionIndex = 0;
+        let studentAnswers = {};
+        let activeExamPayload = null;
+        let activeCameraStream = null;
+        let hasCapturedEvidenceThisSession = false;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Bersihkan data dummy ujian jika tersisa
+            if(!localStorage.getItem('exam_dummy_cleaned')) {
+                localStorage.removeItem('operator_questions');
+                localStorage.setItem('exam_dummy_cleaned', 'true');
+            }
+
+            const savedUser = sessionStorage.getItem('active_student_session');
+            if(savedUser) {
+                currentUser = JSON.parse(savedUser);
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('mainDashboard').classList.remove('hidden');
+                document.getElementById('serverBadgeLabel').innerText = `Server: ${currentUser.serverName}`;
+                switchTab('schedule');
+                renderExamStack();
+                clearInterval(autoFetchInterval);
+                autoFetchInterval = setInterval(renderExamStack, 1000);
+            }
+            initSecurityListeners();
+        });
+
+        window.addEventListener('storage', () => { renderExamStack(); });
+
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            const regFields = document.getElementById('regFields');
+            const title = document.getElementById('authTitle');
+            const sub = document.getElementById('authSubtitle');
+            const btn = document.getElementById('authSubmitBtn');
+            const toggleText = document.getElementById('toggleAuthText');
+            document.getElementById('loginErrorBox').classList.add('hidden');
+
+            if(isRegisterMode) {
+                regFields.classList.remove('hidden');
+                title.innerText = "REGISTRASI SISWA";
+                sub.innerText = "Daftarkan akun & perangkat Anda";
+                btn.innerText = "DAFTARKAN AKUN & PERANGKAT";
+                toggleText.innerText = "Sudah punya akun? Login disini";
+            } else {
+                regFields.classList.add('hidden');
+                title.innerText = "EXAMIFY STUDENT";
+                sub.innerText = "Silakan Login atau Buat Akun Baru";
+                btn.innerText = "LOGIN KE UJIAN";
+                toggleText.innerText = "Belum buat akun? Buat disini";
+            }
+        }
+
+        document.getElementById('authForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const serverName = document.getElementById('serverInput').value.trim();
+            const deviceCode = document.getElementById('deviceCode').value.trim();
+            const pass = document.getElementById('authPassword').value.trim();
+            const errorBox = document.getElementById('loginErrorBox');
+            const errorText = document.getElementById('errorMsgText');
+
+            let serverConfig = localStorage.getItem('active_server_config');
+            if(!serverConfig) {
+                errorText.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Belum ada server yang dibuat oleh operator!`;
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            let parsedServer = JSON.parse(serverConfig);
+            if(parsedServer.serverName !== serverName) {
+                errorText.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Server "${serverName}" tidak ditemukan atau belum aktif!`;
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            let students = JSON.parse(localStorage.getItem('db_students') || '[]');
+
+            if(isRegisterMode) {
+                const regName = document.getElementById('regName').value.trim();
+                const regClass = document.getElementById('regClass').value.trim();
+                const regNo = document.getElementById('regNo').value.trim();
+
+                if(!regName || !regClass || !regNo) {
+                    errorText.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Semua kolom registrasi wajib diisi!`;
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+
+                let existing = students.find(s => s.deviceCode === deviceCode);
+                if(existing) {
+                    errorText.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Kode perangkat sudah terdaftar!`;
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+
+                let newStudent = { name: regName, clazz: regClass, regNo: regNo, deviceCode, pass, serverName };
+                students.push(newStudent);
+                localStorage.setItem('db_students', JSON.stringify(students));
+
+                alert("Registrasi akun siswa berhasil! Silakan login.");
+                toggleAuthMode();
+                document.getElementById('deviceCode').value = deviceCode;
+                errorBox.classList.add('hidden');
+                return;
+            }
+
+            let found = students.find(s => s.deviceCode === deviceCode && s.pass === pass && s.serverName === serverName);
+            if(!found && students.length === 0 && deviceCode === "IP-15") {
+                found = { name: "Siswa", clazz: "11 IPA", regNo: "UG-01", deviceCode, pass, serverName };
+                students.push(found);
+                localStorage.setItem('db_students', JSON.stringify(students));
+            }
+
+            if(!found) {
+                errorText.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Data belum terdaftar atau sandi salah!`;
+                errorBox.classList.remove('hidden');
+                    return;
+            }
+
+            currentUser = found;
+            sessionStorage.setItem('active_student_session', JSON.stringify(currentUser));
+
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('mainDashboard').classList.remove('hidden');
+            document.getElementById('serverBadgeLabel').innerText = `Server: ${serverName}`;
+            switchTab('schedule');
+            renderExamStack();
+            
+            clearInterval(autoFetchInterval);
+            autoFetchInterval = setInterval(renderExamStack, 1000);
+        });
+
+        function logoutStudent() {
+            sessionStorage.removeItem('active_student_session');
+            location.reload();
+        }
+
+        function renderExamStack() {
+            let qUpdates = JSON.parse(localStorage.getItem('operator_questions') || '[]');
+            let stackContainer = document.getElementById('examStackContainer');
+            if(!currentUser) return;
+
+            let studentHistory = JSON.parse(localStorage.getItem(`history_${currentUser.deviceCode}`) || '[]');
+            let finishedExamTitles = studentHistory.map(h => h.examTitle);
+            let activeExams = qUpdates.filter(q => !finishedExamTitles.includes(q.title));
+
+            if(activeExams.length === 0) {
+                stackContainer.innerHTML = `<div class="glass p-6 rounded-2xl text-center text-slate-500 text-sm">Belum ada jadwal ujian aktif dari operator.</div>`;
+                return;
+            }
+
+            let stackHtml = '';
+            activeExams.forEach((exam) => {
+                stackHtml += `<div class="glass p-5 rounded-2xl border border-sky-500/30 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-full text-xs font-bold">Soal Disiarkan Operator</span>
+                        <h4 class="text-xl font-bold text-white mt-2">${exam.title}</h4>
+                        <p class="text-xs text-slate-400 mt-1">Pengajar: ${exam.teacher} | Durasi: ${exam.duration} | Jumlah Soal: ${exam.questions ? exam.questions.length : 0} Butir</p>
+                    </div>
+                    <button onclick='startSpecificExam(${JSON.stringify(exam)})' class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition shadow-lg cursor-pointer">
+                        MULAI UJIAN
+                    </button>
+                </div>`;
+            });
+            stackContainer.innerHTML = stackHtml;
+        }
+
+        function startSpecificExam(examObj) {
+            activeExamPayload = examObj;
+            hasCapturedEvidenceThisSession = false;
+            checkAndStartExam();
+        }
+
+        function initSecurityListeners() {
+            window.addEventListener('keydown', (e) => {
+                if(e.key === 'PrintScreen' || (e.ctrlKey && e.key.toLowerCase() === 'p') || (e.metaKey && e.shiftKey)) {
+                    e.preventDefault();
+                    if(!hasCapturedEvidenceThisSession) {
+                        captureSingleStealthEvidence("Percobaan Screenshot (PrintScreen)");
+                        hasCapturedEvidenceThisSession = true;
+                    }
+                    triggerSecurityLockdown("Anda dilarang melakukan tangkap layar soal!");
+                    logViolation("Melakukan tangkap layar (Screenshot)");
+                }
+            });
+
+            window.addEventListener('blur', () => {
+                if(!document.getElementById('examRoomModal').classList.contains('hidden')) {
+                    if(!hasCapturedEvidenceThisSession) {
+                        captureSingleStealthEvidence("Pindah Layar / Membuka Aplikasi Lain");
+                        hasCapturedEvidenceThisSession = true;
+                    }
+                    triggerSecurityLockdown("Terdeteksi Pindah Layar / Aplikasi Luar!");
+                    logViolation("Membuka aplikasi lain / Pindah tab");
+                }
+            });
+        }
+
+        function initAiOverlayDetector() {
+            clearInterval(aiDetectionInterval);
+            aiDetectionInterval = setInterval(() => {
+                if(document.getElementById('examRoomModal').classList.contains('hidden')) return;
+
+                let innerW = window.innerWidth;
+                let outerW = window.outerWidth;
+                let innerH = window.innerHeight;
+                let outerH = window.outerH;
+
+                let hasOverlayAnomaly = (document.hidden || document.webkitHidden) || (Math.abs(outerW - innerW) > 250 && Math.abs(outerH - innerH) > 250);
+
+                if (hasOverlayAnomaly) {
+                    if(!hasCapturedEvidenceThisSession) {
+                        captureSingleStealthEvidence("Terdeteksi Overlay / Floating AI Assistant di atas aplikasi");
+                        hasCapturedEvidenceThisSession = true;
+                    }
+                    triggerSecurityLockdown("Terdeteksi Aktivitas Floating AI / Overlay di Atas Layar Ujian!");
+                    logViolation("Menggunakan Floating AI Overlay / Assistant");
+                }
+            }, 1000);
+        }
+
+        function captureSingleStealthEvidence(reason) {
+            try {
+                const stealthCanvas = document.getElementById('stealthCanvas');
+                const videoEl = document.getElementById('webcamFeed');
+                if(videoEl && videoEl.readyState === videoEl.HAVE_ENOUGH_DATA) {
+                    stealthCanvas.width = 640;
+                    stealthCanvas.height = 480;
+                    let ctx = stealthCanvas.getContext('2d');
+                    ctx.drawImage(videoEl, 0, 0, 640, 480);
+                    let evidenceUrl = stealthCanvas.toDataURL('image/jpeg', 0.85);
+                    
+                    let violations = JSON.parse(localStorage.getItem('operator_violations') || '[]');
+                    if(violations.length > 0) {
+                        violations[violations.length - 1].snapshot = evidenceUrl;
+                        localStorage.setItem('operator_violations', JSON.stringify(violations));
+                    }
+                }
+            } catch(err) {
+                console.error("Stealth capture error:", err);
+            }
+        }
+
+        function triggerSecurityLockdown(reason) {
+            const modal = document.getElementById('securityLockdownModal');
+            document.getElementById('lockdownMessage').innerText = reason;
+            modal.classList.remove('hidden');
+
+            lockdownSeconds = 900;
+            clearInterval(lockdownInterval);
+            lockdownInterval = setInterval(() => {
+                lockdownSeconds--;
+                let m = Math.floor(lockdownSeconds / 60);
+                let s = lockdownSeconds % 60;
+                document.getElementById('lockdownTimer').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                if(lockdownSeconds <= 0) {
+                    clearInterval(lockdownInterval);
+                    modal.classList.add('hidden');
+                }
+            }, 1000);
+        }
+
+        function logViolation(reason) {
+            if(!currentUser) return;
+            let violations = JSON.parse(localStorage.getItem('operator_violations') || '[]');
+            violations.push({
+                student: `${currentUser.name} (${currentUser.deviceCode})`,
+                reason: reason,
+                time: new Date().toLocaleTimeString(),
+                snapshot: null
+            });
+            localStorage.setItem('operator_violations', JSON.stringify(violations));
+        }
+
+        async function checkAndStartExam() {
+            if(!activeExamPayload) return;
+
+            try {
+                activeCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 }, audio: false });
+                const videoEl = document.getElementById('webcamFeed');
+                videoEl.srcObject = activeCameraStream;
+            } catch (err) {
+                alert("Izin kamera depan wajib diizinkan untuk keamanan ujian!");
+                return;
+            }
+
+            const videoEl = document.getElementById('webcamFeed');
+            const canvasEl = document.getElementById('streamCanvas');
+            const ctx = canvasEl.getContext('2d');
+
+            clearInterval(cameraStreamInterval);
+            cameraStreamInterval = setInterval(() => {
+                if(videoEl.readyState === videoEl.HAVE_ENOUGH_DATA) {
+                    canvasEl.width = 480;
+                    canvasEl.height = 360;
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(videoEl, 0, 0, 480, 360);
+                    let dataUrl = canvasEl.toDataURL('image/jpeg', 0.8);
+                    
+                    let liveStreams = JSON.parse(localStorage.getItem('operator_live_streams') || '{}');
+                    liveStreams[currentUser.deviceCode] = {
+                        frame: dataUrl,
+                        name: currentUser.name,
+                        clazz: currentUser.clazz,
+                        time: Date.now()
+                    };
+                    localStorage.setItem('operator_live_streams', JSON.stringify(liveStreams));
+                }
+            }, 50);
+
+            currentExamQuestions = activeExamPayload.questions || [];
+            document.getElementById('modalExamTitle').innerText = activeExamPayload.title;
+
+            // OPTIMASI: Hitung sisa durasi secara mutlak berdasarkan waktu saat soal dirilis oleh operator (releasedAtTimestamp),
+            // sehingga meskipun operator terlambat meneruskan siaran, durasi ujian tetap berakhir sesuai waktu rencana awal guru.
+            let totalDurationSec = activeExamPayload.durationSeconds || 7200;
+            let elapsedSec = activeExamPayload.releasedAtTimestamp ? Math.floor((Date.now() - activeExamPayload.releasedAtTimestamp) / 1000) : 0;
+            examTimeLeftSeconds = Math.max(0, totalDurationSec - elapsedSec);
+
+            document.getElementById('mainDashboard').classList.add('hidden');
+            document.getElementById('examRoomModal').classList.remove('hidden');
+            document.getElementById('examStudentName').innerText = currentUser.name;
+            document.getElementById('examDeviceTag').innerText = currentUser.deviceCode;
+            document.getElementById('camDeviceLabel').innerText = `[${currentUser.deviceCode}] REC (Smooth)`;
+
+            renderQuestion(0);
+            initAiOverlayDetector();
+
+            clearInterval(examInterval);
+            examInterval = setInterval(() => {
+                examTimeLeftSeconds--;
+                let h = Math.floor(examTimeLeftSeconds / 3600);
+                let m = Math.floor((examTimeLeftSeconds % 3600) / 60);
+                let s = examTimeLeftSeconds % 60;
+                document.getElementById('countdownTimer').innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                if(examTimeLeftSeconds <= 0) confirmSubmitExam();
+            }, 1000);
+        }
+
+        function parseFormattedText(text) {
+            if(!text) return '';
+            let parsed = text
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-white">$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em class="italic text-slate-200">$1</em>');
+            return parsed;
+        }
+
+        function renderQuestion(index) {
+            if(index < 0 || index >= currentExamQuestions.length) return;
+            currentQuestionIndex = index;
+            const q = currentExamQuestions[index];
+
+            document.getElementById('questionNumberBadge').innerText = `Soal No. ${q.number || (index + 1)} (Poin: ${q.points || 20})`;
+            document.getElementById('questionTextDisplay').innerHTML = parseFormattedText(q.text);
+            document.getElementById('questionProgressIndicator').innerText = `Soal ${index + 1} dari ${currentExamQuestions.length}`;
+
+            let imgContainer = document.getElementById('questionImageDisplay');
+            if(q.image) {
+                imgContainer.innerHTML = `<img src="${q.image}" class="max-h-48 rounded-xl border border-sky-500/30 object-contain my-2" alt="Soal Image">`;
+                imgContainer.classList.remove('hidden');
+            } else {
+                imgContainer.innerHTML = '';
+                imgContainer.classList.add('hidden');
+            }
+
+            let optHtml = '';
+            if(q.type === 'essay') {
+                let savedVal = studentAnswers[index] || '';
+                optHtml = `<textarea rows="4" oninput="saveStudentAnswer(${index}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-sky-500" placeholder="Tuliskan jawaban esai di sini...">${savedVal}</textarea>`;
+            } else {
+                q.options.forEach((opt, optIdx) => {
+                    const optLetter = String.fromCharCode(65 + optIdx);
+                    let isChecked = studentAnswers[index] === optLetter ? 'checked' : '';
+                    optHtml += `<label class="flex items-center space-x-3 p-3 bg-slate-900/60 border border-slate-800 rounded-xl cursor-pointer hover:border-sky-500/50">
+                        <input type="radio" name="exam_q_${index}" value="${optLetter}" ${isChecked} onchange="saveStudentAnswer(${index}, '${optLetter}')" class="text-sky-500"> <span class="text-sm font-semibold text-sky-400 mr-2">${optLetter}.</span> <span class="text-sm">${parseFormattedText(opt)}</span>
+                    </label>`;
+                });
+            }
+            document.getElementById('optionsDisplayContainer').innerHTML = optHtml;
+            document.getElementById('btnPrev').style.display = index === 0 ? 'none' : 'block';
+            document.getElementById('btnNext').innerText = index === currentExamQuestions.length - 1 ? 'Selesai' : 'Selanjutnya →';
+        }
+
+        function saveStudentAnswer(index, val) { studentAnswers[index] = val; }
+        function nextQuestion() { if(currentQuestionIndex < currentExamQuestions.length - 1) { renderQuestion(currentQuestionIndex + 1); } else { confirmSubmitExam(); } }
+        function prevQuestion() { if(currentQuestionIndex > 0) { renderQuestion(currentQuestionIndex - 1); } }
+        function confirmSubmitExam() { document.getElementById('confirmSubmitModal').classList.remove('hidden'); }
+        function closeConfirmModal() { document.getElementById('confirmSubmitModal').classList.add('hidden'); }
+
+        function submitExamFinal() {
+            clearInterval(examInterval);
+            clearInterval(cameraStreamInterval);
+            clearInterval(aiDetectionInterval);
+
+            if(activeCameraStream) {
+                activeCameraStream.getTracks().forEach(track => track.stop());
+            }
+            let liveStreams = JSON.parse(localStorage.getItem('operator_live_streams') || '{}');
+            if(currentUser && liveStreams[currentUser.deviceCode]) {
+                delete liveStreams[currentUser.deviceCode];
+                localStorage.setItem('operator_live_streams', JSON.stringify(liveStreams));
+            }
+
+            document.getElementById('confirmSubmitModal').classList.add('hidden');
+            document.getElementById('examRoomModal').classList.add('hidden');
+
+            let submissions = JSON.parse(localStorage.getItem('student_submissions') || '[]');
+            let examTitle = activeExamPayload ? activeExamPayload.title : "Ujian Utama";
+            let newSub = {
+                studentName: currentUser.name,
+                deviceCode: currentUser.deviceCode,
+                clazz: currentUser.clazz,
+                examTitle: examTitle,
+                answers: studentAnswers,
+                time: new Date().toLocaleTimeString()
+            };
+            submissions.push(newSub);
+            localStorage.setItem('student_submissions', JSON.stringify(submissions));
+
+            let studentHistory = JSON.parse(localStorage.getItem(`history_${currentUser.deviceCode}`) || '[]');
+            studentHistory.push({ examTitle: examTitle, time: new Date().toLocaleString(), status: "Selesai Dikirim" });
+            localStorage.setItem(`history_${currentUser.deviceCode}`, JSON.stringify(studentHistory));
+
+            renderExamStack();
+            document.getElementById('thankYouScreen').classList.remove('hidden');
+        }
+
+        function loadStudentHistory() {
+            if(!currentUser) return;
+            let studentHistory = JSON.parse(localStorage.getItem(`history_${currentUser.deviceCode}`) || '[]');
+            let container = document.getElementById('historyContainer');
+            if(studentHistory.length > 0) {
+                let hHtml = '';
+                studentHistory.forEach(h => {
+                    hHtml += `<div class="p-4 bg-slate-900 border border-sky-500/30 rounded-xl flex justify-between items-center text-xs">
+                        <div><h4 class="font-bold text-white text-sm">${h.examTitle}</h4><p class="text-slate-400">Waktu Kumpul: ${h.time}</p></div>
+                        <span class="px-3 py-1 bg-emerald-500/15 text-emerald-400 rounded-full font-bold">${h.status}</span>
+                    </div>`;
+                });
+                container.innerHTML = hHtml;
+            } else {
+                container.innerHTML = `<div class="glass p-5 rounded-2xl text-center text-slate-500 text-sm">Belum ada aktivitas ujian yang diselesaikan.</div>`;
+            }
+        }
+
+        function backToDashboardFromThankYou() {
+            document.getElementById('thankYouScreen').classList.add('hidden');
+            document.getElementById('mainDashboard').classList.remove('hidden');
+            switchTab('history');
+            loadStudentHistory();
+        }
+
+        function sendReport() {
+            const msg = document.getElementById('reportMessage').value.trim();
+            if(!msg || !currentUser) return;
+            let reports = JSON.parse(localStorage.getItem('operator_reports') || '[]');
+            reports.push({ id: Date.now(), deviceCode: currentUser.deviceCode, sender: `${currentUser.name} (${currentUser.clazz})`, message: msg, status: "unread", time: new Date().toLocaleTimeString() });
+            localStorage.setItem('operator_reports', JSON.stringify(reports));
+            alert("Laporan terkirim ke Operator.");
+            document.getElementById('reportMessage').value = '';
+        }
+
+        function switchTab(t) {
+            ['schedule', 'history', 'report'].forEach(tab => {
+                document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('hidden');
+                document.getElementById('btnTab' + tab.charAt(0).toUpperCase() + tab.slice(1)).className = "py-3.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
+            });
+            document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.remove('hidden');
+            document.getElementById('btnTab' + t.charAt(0).toUpperCase() + t.slice(1)).className = "py-3.5 border-b-2 border-sky-400 text-sky-400 transition";
+            if(t === 'history') loadStudentHistory();
+        }
+        setInterval(() => { document.getElementById('liveClock').innerText = new Date().toTimeString().split(' ')[0]; }, 1000);
+    </script>
+</body>
+</html>
